@@ -1,0 +1,47 @@
+{
+  "name": "Civic Pulse — Weekly Automated Briefing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "weeksInterval": 1 }]
+        }
+      },
+      "id": "weekly-cron",
+      "name": "Weekly Monday Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.CIVIC_PULSE_REPORT_API}}/webhook/generate-report"
+      },
+      "id": "generate-briefing",
+      "name": "Generate Civic Pulse Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 280]
+    },
+    {
+      "parameters": {
+        "fromEmail": "civicpulse@yourdomain.local",
+        "toEmail": "gunjan.dhakate9205@gmail.com",
+        "subject": "={{$json.email_subject}}",
+        "html": "={{$json.email_html_body}}"
+      },
+      "id": "email-report",
+      "name": "Send Weekly HTML Briefing",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [780, 280]
+    }
+  ],
+  "connections": {
+    "Weekly Monday Trigger": { "main": [[{ "node": "Generate Civic Pulse Report", "type": "main", "index": 0 }]] },
+    "Generate Civic Pulse Report": { "main": [[{ "node": "Send Weekly HTML Briefing", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
